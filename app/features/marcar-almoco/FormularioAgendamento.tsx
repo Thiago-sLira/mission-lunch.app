@@ -52,11 +52,20 @@ export default function FormularioAgendamento({
     }
   };
 
+  const isNomeValido = (nome: string): boolean => {
+    const palavrasValidas = nome
+      .trim()
+      .split(/\s+/)
+      .filter((palavra) => palavra.replace(/[^a-zA-ZÀ-ÿ]/g, '').length >= 3);
+  
+    return palavrasValidas.length >= 2;
+  };
+
   const handleNomeBlur = () => {
     const trimmed = nomeFamilia.trim();
-    if (trimmed.length > 0 && trimmed.length < 4) {
+    if (trimmed.length > 0 && !isNomeValido(nomeFamilia)) {
       setNomeError(
-        "Por favor, informe seu nome e sobrenome ou nome da família (mínimo de 4 caracteres)"
+        "Informe nome e sobrenome (exemplo: João Silva ou Carlos e Ana)."
       );
     } else {
       setNomeError(null);
@@ -67,7 +76,7 @@ export default function FormularioAgendamento({
 
   const formValido =
     duplasSelecionadas.length > 0 &&
-    nomeFamilia.trim().length >= 4 &&
+    isNomeValido(nomeFamilia) &&
     termoAceito;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -247,10 +256,10 @@ export default function FormularioAgendamento({
                 value={nomeFamilia}
                 onChange={(e) => {
                   setNomeFamilia(e.target.value);
-                  if (nomeError && e.target.value.trim().length >= 4) setNomeError(null);
+                  if (nomeError && isNomeValido(e.target.value)) setNomeError(null);
                 }}
                 onBlur={handleNomeBlur}
-                placeholder="Nome e Sobrenome ou Família"
+                placeholder="Exemplo: João Silva ou Carlos e Ana"
                 className={`w-full px-3.5 py-3 rounded-xl border bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1B2A6B] focus:border-transparent text-sm ${
                   nomeError ? "border-red-400" : "border-gray-300"
                 }`}
